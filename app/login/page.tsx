@@ -7,7 +7,7 @@ import { PageTitle } from "@/components/Headings";
 import PrimaryButton from "@/components/PrimaryButton";
 import { createClient } from "@/lib/supabase/client";
 
-// Sign in or create an account with email and password (route: /login)
+// Sign in with Google, or with email and password (route: /login)
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -35,6 +35,21 @@ export default function LoginPage() {
     router.push("/upload");
   }
 
+  async function handleGoogle() {
+    setBusy(true);
+    setMessage("");
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    // On success the browser goes to Google, so we only get here if something failed.
+    if (error) {
+      setMessage(error.message);
+      setBusy(false);
+    }
+  }
+
   const inputClass =
     "mt-2 h-14 w-full rounded-md border-2 border-rule px-4 text-lg text-ink focus:border-brand focus:outline-none";
 
@@ -45,7 +60,13 @@ export default function LoginPage() {
         Your reports are private to your account.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+      <PrimaryButton onClick={handleGoogle} disabled={busy} className="mt-6">
+        Continue with Google
+      </PrimaryButton>
+
+      <p className="mt-5 text-center text-[1.0625rem] text-muted">or use your email</p>
+
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5">
         <label className="block text-[1.0625rem] font-bold text-ink">
           Email
           <input
