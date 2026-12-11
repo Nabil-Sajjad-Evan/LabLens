@@ -12,7 +12,9 @@ import {
   CartesianGrid,
   Label,
 } from "recharts";
-import { hbTrend, hbNormal } from "@/lib/sample-data";
+import { formatMonthShort } from "@/lib/dates";
+import { formatValue } from "@/lib/format";
+import type { TrendPoint } from "@/lib/types";
 
 interface CustomizedLabelProps {
   x?: number;
@@ -27,17 +29,17 @@ function CustomizedLabel({ x = 0, y = 0, value }: CustomizedLabelProps) {
       x={x}
       y={y + 24}
       textAnchor="middle"
-      className="font-serif font-bold text-ink text-[1.0625rem]"
+      className="font-serif text-[1.0625rem] font-bold text-ink"
       fill="var(--color-ink)"
     >
-      {value.toFixed(1)}
+      {formatValue(value)}
     </text>
   );
 }
 
 const emptySubscribe = () => () => {};
 
-export default function TrendsChart() {
+export default function TrendsChart({ points }: { points: TrendPoint[] }) {
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -46,14 +48,31 @@ export default function TrendsChart() {
 
   if (!isClient) {
     return (
-      <div className="h-[16.25rem] w-full animate-pulse rounded bg-tint flex items-center justify-center text-muted">
+      <div className="flex h-[16.25rem] w-full animate-pulse items-center justify-center rounded bg-tint text-muted">
         Loading chart...
       </div>
     );
   }
 
-  const chartData = hbTrend.map((item) => ({
-    month: item.month,
+  // Use the latest normal levels available in the series.
+  const latestWithRange = [...points]
+    .reverse()
+    .find((p) => p.normalLow !== null && p.normalHigh !== null);
+  const normalLow = latestWithRange?.normalLow ?? null;
+  const normalHigh = latestWithRange?.normalHigh ?? null;
+
+  const numericBounds = points.map((p) => p.value);
+  if (normalLow !== null) numericBounds.push(normalLow);
+  if (normalHigh !== null) numericBounds.push(normalHigh);
+
+  const rawMin = Math.min(...numericBounds);
+  const rawMax = Math.max(...numericBounds);
+  const span = rawMax - rawMin || Math.max(Math.abs(rawMax) * 0.2, 1);
+  const yMin = Math.max(0, Math.floor((rawMin - span * 0.25) * 10) / 10);
+  const yMax = Math.ceil((rawMax + span * 0.2) * 10) / 10;
+
+  const chartData = points.map((item) => ({
+    label: formatMonthShort(item.date),
     value: item.value,
   }));
 
@@ -62,26 +81,26 @@ export default function TrendsChart() {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={chartData}
-          margin={{ top: 16, right: 28, left: -22, bottom: 20 }}
+          margin={{ top: 16, right: 28, left: -12, bottom: 20 }}
         >
-          {/* Normal range green zone */}
-          <ReferenceArea
-            y1={hbNormal.low}
-            y2={hbNormal.high}
-            fill="var(--color-zone)"
-            fillOpacity={0.7}
-          >
-            <Label
-              value={`Normal ${hbNormal.low} – ${hbNormal.high}`}
-              position="insideRight"
-              fill="var(--color-ok)"
-              className="text-[0.875rem] font-bold"
-              style={{ fontWeight: 700 }}
-              offset={10}
-            />
-          </ReferenceArea>
+          {normalLow !== null && normalHigh !== null && (
+            <ReferenceArea
+              y1={normalLow}
+              y2={normalHigh}
+              fill="var(--color-zone)"
+              fillOpacity={0.7}
+            >
+              <Label
+                value={`Normal ${formatValue(normalLow)} – ${formatValue(normalHigh)}`}
+                position="insideRight"
+                fill="var(--color-ok)"
+                className="text-[0.875rem] font-bold"
+                style={{ fontWeight: 700 }}
+                offset={10}
+              />
+            </ReferenceArea>
+          )}
 
-          {/* Subtle grid lines for scale */}
           <CartesianGrid
             vertical={false}
             stroke="var(--color-rule)"
@@ -89,15 +108,15 @@ export default function TrendsChart() {
           />
 
           <YAxis
-            domain={[7, 18]}
-            ticks={[8, 10, 12, 14, 16]}
+            domain={[yMin, yMax]}
             axisLine={false}
             tickLine={false}
+            tickFormatter={(v: number) => formatValue(v)}
             tick={{ fill: "var(--color-muted)", fontSize: 13 }}
           />
 
           <XAxis
-            dataKey="month"
+            dataKey="label"
             axisLine={{ stroke: "var(--color-ink)", strokeWidth: 1.5 }}
             tickLine={false}
             tick={{ fill: "var(--color-muted)", fontSize: 14 }}
