@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible, Literata } from "next/font/google";
 import "./globals.css";
+import AuthGate from "@/components/AuthGate";
 
 const atkinson = Atkinson_Hyperlegible({
   variable: "--font-atkinson",
@@ -24,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${atkinson.variable} ${literata.variable} h-full antialiased`}
     >
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+      <AuthGate>{children}</AuthGate>
+      </body>
     </html>
   );
 }
