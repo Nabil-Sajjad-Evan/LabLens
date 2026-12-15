@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LabLens
 
-## Getting Started
+LabLens helps patients and caregivers read, verify, and track blood count and laboratory reports in plain language. Upload a PDF or photo of a lab report, review the extracted values against reference ranges, and keep your reports organized over time.
 
-First, run the development server:
+> **Disclaimer:** LabLens transcribes and organizes printed laboratory values for personal tracking. It does not provide medical advice, diagnosis, or treatment recommendations. Always consult a qualified healthcare professional about your results.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Report Upload (`/upload`):** Upload a PDF, JPG, or PNG lab report (up to 4 MB) or try a pre-filled sample report.
+- **AI Report Reading (`/reading` & `POST /api/read-report`):** Uses Google Gemini (`@google/genai`) with structured JSON output to extract the report date, laboratory name, panel title, test values, units, normal ranges, and canonical blood-count match keys without inventing data.
+- **Human-in-the-Loop Verification (`/check`):** Review, edit, or add extracted rows before saving your report.
+- **Authentication & Storage:** Google sign-in and user data managed via Supabase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework:** Next.js (App Router, TypeScript)
+- **Auth & Database:** Supabase (`@supabase/supabase-js`)
+- **AI Extraction:** Google Gemini API (`@google/genai`)
 
-## Learn More
+## Local Setup
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Install dependencies:**
+   ```bash
+   npm install

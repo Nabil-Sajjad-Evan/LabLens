@@ -1,5 +1,4 @@
 // C3 Reading your report (route: /reading)
-import Link from "next/link";
 import Screen from "@/components/Screen";
 import { PageTitle } from "@/components/Headings";
 import TextLink from "@/components/TextLink";
@@ -9,14 +8,14 @@ import AutoAdvance from "./AutoAdvance";
 export default function ReadingPage() {
   return (
     <Screen>
-      <AutoAdvance />
       <PageTitle>Reading your report</PageTitle>
       <p className="mt-2.5 text-[1.0625rem] leading-relaxed text-muted">
         This usually takes less than a minute. Please keep this page open.
       </p>
 
-      {/* Tapping the page sketch goes on to the Check results screen (for the demo). */}
-      <Link href="/check" className="-mx-5 mt-6 block bg-tint px-5 py-4" aria-label="Continue">
+      <AutoAdvance />
+
+      <div className="-mx-5 mt-6 block bg-tint px-5 py-4">
         <svg
           viewBox="0 0 350 210"
           className="block h-auto w-full"
@@ -34,10 +33,10 @@ export default function ReadingPage() {
           <rect x="101" y="168" width="110" height="6" fill="#ECEAF4" />
           <rect x="85" y="84" width="180" height="3" fill="#3A3485" />
         </svg>
-      </Link>
+      </div>
 
       <ul className="mt-5 border-t-2 border-ink">
-        <Step state="done">Photo received</Step>
+        <Step state="done">File received</Step>
         <Step state="active">Reading the values</Step>
         <Step state="todo">Matching test names across labs</Step>
         <Step state="todo">Checking against normal levels</Step>
