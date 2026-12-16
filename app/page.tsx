@@ -26,7 +26,7 @@ export default function SignInPage() {
       <div className="min-h-6 flex-1" />
 
         <PrimaryButton href="/login">Sign in or create account</PrimaryButton>
-      <TextLink href="/check" className="mt-1.5">
+      <TextLink href="/demo/urgent" className="mt-1.5">
         Try a sample report
       </TextLink>
       <p className="mt-1 text-sm leading-normal text-muted">
