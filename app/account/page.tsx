@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 // app/account/page.tsx
 // Screen C13: Account (route: /account)
@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import Screen from "@/components/Screen";
 import { PageTitle } from "@/components/Headings";
 import SecondaryButton from "@/components/SecondaryButton";
-import TextLink from "@/components/TextLink";
 import BottomNav, { type NavTab } from "@/components/BottomNav";
 import { createClient } from "@/lib/supabase/client";
 
@@ -16,6 +15,9 @@ export default function AccountPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [how, setHow] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   // Load the signed-in person's details.
   useEffect(() => {
@@ -35,6 +37,42 @@ export default function AccountPage() {
   async function handleSignOut() {
     await createClient().auth.signOut();
     router.replace("/login");
+  }
+
+  async function handleDeleteAccount() {
+    setDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const headers: Record<string, string> = {};
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
+      const response = await fetch("/api/delete-account", {
+        method: "POST",
+        headers,
+      });
+
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+
+      if (!response.ok) {
+        setDeleteError(body.error || "Could not delete your account. Please try again.");
+        setDeleting(false);
+        return;
+      }
+
+      await supabase.auth.signOut();
+      router.replace("/login");
+    } catch {
+      setDeleteError("Network error while deleting your account. Please try again.");
+      setDeleting(false);
+    }
   }
 
   const initials = (name || email).slice(0, 2).toUpperCase();
@@ -68,13 +106,55 @@ export default function AccountPage() {
 
       {/* Sign out and delete account actions */}
       <div className="mt-8">
-        <SecondaryButton onClick={handleSignOut}>Sign out</SecondaryButton>
+        <SecondaryButton onClick={handleSignOut} disabled={deleting}>
+          Sign out
+        </SecondaryButton>
       </div>
 
       <div className="mt-2">
-        <TextLink href="/" danger>
-          Delete my account and all my reports
-        </TextLink>
+        {!confirmingDelete ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteError(null);
+              setConfirmingDelete(true);
+            }}
+            className="flex min-h-14 items-center text-left text-[1.0625rem] font-bold text-urgent underline underline-offset-4"
+          >
+            Delete my account and all my reports
+          </button>
+        ) : (
+          <div className="mt-3 rounded-xl border border-urgent/30 bg-urgent/5 p-4">
+            <p className="text-[1.0625rem] font-bold text-ink">Are you sure?</p>
+            <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
+              This will permanently delete your account and all saved lab reports. This action cannot be undone.
+            </p>
+            {deleteError && (
+              <p className="mt-2 text-[0.9375rem] font-semibold text-urgent">{deleteError}</p>
+            )}
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={deleting}
+                className="min-h-12 rounded-lg bg-urgent px-4 py-2 text-[1rem] font-bold text-white disabled:opacity-60"
+              >
+                {deleting ? "Deleting..." : "Yes, delete my account"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmingDelete(false);
+                  setDeleteError(null);
+                }}
+                disabled={deleting}
+                className="min-h-12 px-2 text-[1rem] font-bold text-muted underline underline-offset-4 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Push nav to bottom */}
