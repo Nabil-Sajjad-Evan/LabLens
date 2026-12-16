@@ -9,9 +9,6 @@ import { createClient } from "@/lib/supabase/client";
 const PUBLIC_PATHS = [
   "/login",
   "/auth", // the Google sign-in return page
-  "/check", // sample report flow ("Try a sample report")
-  "/reports/latest",
-  "/trends",
   "/demo",
   "/preview",
 ];
