@@ -79,4 +79,12 @@ Bi-weekly progress notes are in `docs/project-updates/`.
 
 ## Testing
 
-Use only made-up sample reports when testing the AI features. Do not upload real personal medical data.
+Automated unit tests use [Vitest](https://vitest.dev). They cover the status logic (`getStatus`, `markerPosition`), the report data mapping (`toLabResult`) and the date helpers.
+
+```bash
+npm test
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, a type check and these tests on every pull request and every push to `main`.
+
+When testing the AI features, use only made-up sample reports. Do not upload real personal medical data.
