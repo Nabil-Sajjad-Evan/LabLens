@@ -158,6 +158,7 @@ export default function CheckResultsPage() {
       if (!raw) return;
       const parsed = JSON.parse(raw) as DraftReport;
       if (parsed && Array.isArray(parsed.results)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the saved draft from sessionStorage on load
         setIsSampleMode(false);
         setPanel(parsed.panel ?? null);
         setReportDate(isoToDisplayDate(parsed.reportDate));
